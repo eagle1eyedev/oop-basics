@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ООП Куиз</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --accent: #00f5a0;
+    --accent2: #00c9ff;
+    --danger: #ff4757;
+    --warn: #ffd32a;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: #2a2a3d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(0,245,160,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0,201,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; }
+
+  /* ============ LOGIN SCREEN ============ */
+  #loginScreen {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  .logo {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .subtitle {
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .login-card h2 {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+
+  .input-group {
+    margin-bottom: 1.2rem;
+  }
+
+  .input-group label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.8rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    width: 100%;
+  }
+
+  .btn-primary:hover {
+    background: #00e090;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,245,160,0.3);
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .admin-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .admin-link a {
+    color: var(--accent2);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ============ QUIZ SCREEN ============ */
+  #quizScreen {
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .participant-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .participant-badge strong {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .progress-info {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .progress-info .q-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .timer-display {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: color 0.3s;
+  }
+
+  .timer-display.warning { color: var(--warn); }
+  .timer-display.danger { color: var(--danger); animation: pulse 0.5s ease infinite alternate; }
+
+  @keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+
+  .timer-bar-wrap {
+    width: 120px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .timer-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 1s linear, background 0.3s;
+    transform-origin: left;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .question-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.8rem;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,245,160,0.05);
+    transform: translateX(4px);
+  }
+
+  .option-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent2);
+    background: rgba(0,201,255,0.1);
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent2);
+    color: #000;
+  }
+
+  .option-btn.correct {
+    border-color: var(--accent);
+    background: rgba(0,245,160,0.12);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255,71,87,0.1);
+    opacity: 0.7;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .quiz-footer {
+    max-width: 720px;
+    margin: 1.5rem auto 0;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* ============ RESULT SCREEN ============ */
+  #resultScreen {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .result-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-score {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0.5rem 0;
+  }
+
+  .result-label {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .result-breakdown {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .breakdown-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.2rem;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .breakdown-item .val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .breakdown-item .lbl {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .val-correct { color: var(--accent); }
+  .val-wrong { color: var(--danger); }
+  .val-skipped { color: var(--warn); }
+
+  /* ============ ADMIN SCREEN ============ */
+  #adminScreen {
+    flex-direction: column;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .admin-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .admin-title span { color: var(--accent); }
+
+  .admin-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.8rem;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .stat-card .stat-val {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-card .stat-lbl {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .participants-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+    padding: 1rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    gap: 1rem;
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .table-row:last-child { border-bottom: none; }
+  .table-row:hover { background: var(--surface2); }
+
+  .rank-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.7rem;
+  }
+
+  .rank-badge.gold { background: rgba(255,211,42,0.15); border-color: var(--warn); color: var(--warn); }
+  .rank-badge.silver { background: rgba(200,200,220,0.1); border-color: #aaa; color: #ccc; }
+  .rank-badge.bronze { background: rgba(200,120,50,0.1); border-color: #c87830; color: #c87830; }
+
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .score-pill.high { background: rgba(0,245,160,0.15); color: var(--accent); border: 1px solid rgba(0,245,160,0.3); }
+  .score-pill.mid { background: rgba(255,211,42,0.15); color: var(--warn); border: 1px solid rgba(255,211,42,0.3); }
+  .score-pill.low { background: rgba(255,71,87,0.15); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+
+  .mini-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  /* Admin login */
+  .admin-login-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .admin-login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 360px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .admin-login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .big { font-size: 3rem; margin-bottom: 1rem; }
+
+  /* Modal / detail view */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1.2rem;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); border-color: var(--accent); }
+
+  .modal h3 { font-size: 1.3rem; margin-bottom: 1.5rem; }
+
+  .answer-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .answer-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  .answer-item.a-correct { background: rgba(0,245,160,0.08); border: 1px solid rgba(0,245,160,0.2); }
+  .answer-item.a-wrong { background: rgba(255,71,87,0.08); border: 1px solid rgba(255,71,87,0.2); }
+  .answer-item.a-skipped { background: rgba(255,211,42,0.05); border: 1px solid rgba(255,211,42,0.15); }
+
+  .a-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  @media (max-width: 600px) {
+    .table-header, .table-row {
+      grid-template-columns: 1fr 1fr;
+      font-size: 0.8rem;
+    }
+    .table-header .col-bar, .table-row .col-bar,
+    .table-header .col-correct, .table-row .col-correct,
+    .table-header .col-wrong, .table-row .col-wrong {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="logo">ООП<span>Quiz</span></div>
+  <div class="subtitle">Обектно-ориентирано програмиране</div>
+  <div class="login-card">
+    <h2>Вход за участник</h2>
+    <div class="input-group">
+      <label>Твоето име</label>
+      <input type="text" id="participantName" placeholder="Въведи пълното си име" />
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Започни куиза →</button>
+    <div class="admin-link">
+      Преподавател? <a onclick="showAdminLogin()">Административен панел</a>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+  <div class="quiz-header">
+    <div class="participant-badge">
+      Участник: <strong id="headerName"></strong>
+    </div>
+    <div class="progress-info">
+      <span class="q-num" id="qNumDisplay">1</span>
+      от 25 въпроса
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-display" id="timerDisplay">25</div>
+      <div class="timer-bar-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="question-card" id="questionCard">
+    <div class="question-tag" id="questionTag">Въпрос 1 / 25</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options-grid" id="optionsGrid"></div>
+  </div>
+
+  <div class="quiz-footer">
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Следващ →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <div class="result-card">
+    <div class="result-icon" id="resultIcon">🎓</div>
+    <div class="result-name" id="resultName"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-label">точки от 25</div>
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <span class="val val-correct" id="resCorrect">0</span>
+        <span class="lbl">Верни</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="val val-wrong" id="resWrong">0</span>
+        <span class="lbl">Грешни</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="val val-skipped" id="resSkipped">0</span>
+        <span class="lbl">Пропуснати</span>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="goHome()">← Нов участник</button>
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="adminScreen" class="screen">
+  <div id="adminLoginWrap" class="admin-login-wrap">
+    <div class="admin-login-card">
+      <h2 style="margin-bottom:1.5rem">Администратор</h2>
+      <div class="input-group">
+        <label>Парола</label>
+        <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
+      </div>
+      <button class="btn btn-primary" onclick="adminLogin()">Влез</button>
+      <div style="margin-top:1rem;text-align:center">
+        <a onclick="showScreen('loginScreen')" style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--muted);cursor:pointer">← Назад</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminPanel" style="display:none;width:100%">
+    <div class="admin-header">
+      <div>
+        <div class="admin-title">Админ <span>Панел</span></div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--muted);margin-top:0.3rem">ООП Куиз — Резултати</div>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="clearResults()" style="font-size:0.85rem;padding:0.6rem 1rem">🗑 Изчисти</button>
+        <button class="btn btn-secondary" onclick="goHome()" style="font-size:0.85rem;padding:0.6rem 1rem">← Изход</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">Участника</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statAvg">–</div>
+        <div class="stat-lbl">Среден резултат</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statBest">–</div>
+        <div class="stat-lbl">Най-добър резултат</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statPass">0%</div>
+        <div class="stat-lbl">Успеваемост ≥60%</div>
+      </div>
+    </div>
+
+    <div class="participants-table" id="participantsTable">
+      <div class="table-header">
+        <div>Участник</div>
+        <div>Резултат</div>
+        <div class="col-correct">Верни</div>
+        <div class="col-wrong">Грешни</div>
+        <div>Пропуснати</div>
+        <div class="col-bar">Прогрес</div>
+      </div>
+      <div id="participantRows">
+        <div class="empty-state">
+          <div class="big">📋</div>
+          <p>Все още няма участници</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <h3 id="modalTitle">Детайли</h3>
+    <div class="answer-list" id="modalAnswers"></div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const QUESTIONS = [
+  {
+    q: "Колко байта заема типът int в C++ (на 32-битова система)?",
+    opts: ["1 байт","2 байта","4 байта","8 байта"],
+    a: 2
+  },
+  {
+    q: "Колко байта заема типът char в C++?",
+    opts: ["1 байт","2 байта","4 байта","8 байта"],
+    a: 0
+  },
+  {
+    q: "Колко байта заема типът double в C++?",
+    opts: ["2 байта","4 байта","8 байта","16 байта"],
+    a: 2
+  },
+  {
+    q: "Колко байта заема типът float в C++?",
+    opts: ["1 байт","2 байта","4 байта","8 байта"],
+    a: 2
+  },
+  {
+    q: "Колко байта заема типът long long в C++?",
+    opts: ["2 байта","4 байта","6 байта","8 байта"],
+    a: 3
+  },
+  {
+    q: "Какъв тип данни се използва за съхранение на дробни числа с двойна точност в C++?",
+    opts: ["float","int","double","long"],
+    a: 2
+  },
+  {
+    q: "Типът char в C++ може да съхранява:",
+    opts: ["Само цифри от 0 до 9","Един символ (буква, цифра или специален знак)","Цяла дума","Дробно число"],
+    a: 1
+  },
+  {
+    q: "Кой оператор се използва за извеждане на екрана в C++?",
+    opts: ["cin >>","printf()","cout <<","print()"],
+    a: 2
+  },
+  {
+    q: "Кой оператор се използва за въвеждане от клавиатурата в C++?",
+    opts: ["cout <<","cin >>","scanf()","input()"],
+    a: 1
+  },
+  {
+    q: "Кой хедър файл трябва да включим, за да използваме cout и cin в C++?",
+    opts: ["<stdio.h>","<string>","<iostream>","<cmath>"],
+    a: 2
+  },
+  {
+    q: "Как се дефинира клас в C++?",
+    opts: ["object MyClass { }","class MyClass { };","def MyClass:","struct MyClass()"],
+    a: 1
+  },
+  {
+    q: "Какво е конструктор в C++?",
+    opts: ["Функция, извикана при унищожаване на обект","Специална функция с името на класа, извикана при създаване на обект","Функция за сравнение на обекти","Статична функция на класа"],
+    a: 1
+  },
+  {
+    q: "Какво е деструктор в C++?",
+    opts: ["Функция за инициализация на обект","Функция с ~ пред името на класа, извикана при унищожаване на обект","Копиращ конструктор","Функция за сравнение"],
+    a: 1
+  },
+  {
+    q: "Кой е правилният синтаксис за деструктор на клас 'Auto' в C++?",
+    opts: ["void Auto()","delete Auto()","~Auto()","Auto~()"],
+    a: 2
+  },
+  {
+    q: "Какъв е максималният обхват на типа int (4 байта, знаков)?",
+    opts: ["0 до 255","−32 768 до 32 767","−2 147 483 648 до 2 147 483 647","0 до 65 535"],
+    a: 2
+  },
+  {
+    q: "Типът float може да съхранява:",
+    opts: ["Само цели числа","Дробни числа с единична точност (~7 значими цифри)","Дробни числа с двойна точност (~15 значими цифри)","Само положителни числа"],
+    a: 1
+  },
+  {
+    q: "Кой модификатор за достъп в C++ прави членовете на класа достъпни само вътре в класа?",
+    opts: ["public","protected","private","static"],
+    a: 2
+  },
+  {
+    q: "По подразбиране членовете на клас в C++ са:",
+    opts: ["public","protected","private","static"],
+    a: 2
+  },
+  {
+    q: "Как се създава обект от клас 'Kola' в C++?",
+    opts: ["Kola = new object();","object Kola;","Kola obj;","Kola obj;  // или:  Kola obj();"],
+    a: 3
+  },
+  {
+    q: "Какво прави endl в C++?",
+    opts: ["Завършва програмата","Вкарва нов ред и изчиства буфера","Въвежда данни","Прочита символ"],
+    a: 1
+  },
+  {
+    q: "Типът long в C++ (на 64-битова Linux система) е колко байта?",
+    opts: ["2 байта","4 байта","8 байта","16 байта"],
+    a: 2
+  },
+  {
+    q: "Кой тип данни НЕ може да съхранява дробни числа?",
+    opts: ["float","double","int","long double"],
+    a: 2
+  },
+  {
+    q: "Какво означава 'using namespace std;' в C++?",
+    opts: [
+      "Включва нова библиотека",
+      "Позволява използването на cout, cin и др. без префикса std::",
+      "Дефинира нов клас",
+      "Задава имплементация по подразбиране"
+    ],
+    a: 1
+  },
+  {
+    q: "Кой е правилният начин за четене на цяло число от клавиатурата в C++?",
+    opts: [
+      "int x; cout >> x;",
+      "int x; cin << x;",
+      "int x; cin >> x;",
+      "int x = input();"
+    ],
+    a: 2
+  },
+  {
+    q: "Какво е наследяване в C++?",
+    opts: [
+      "Копиране на обект",
+      "Механизъм, при който клас (дете) придобива членове от друг клас (родител)",
+      "Дефиниция на деструктор",
+      "Начин за скриване на данни"
+    ],
+    a: 1
+  }
+];
+
+const ADMIN_PASS = "admin123";
+let participants = JSON.parse(localStorage.getItem('oopQuizResults') || '[]');
+
+let currentUser = '';
+let currentQ = 0;
+let answers = []; // null = skipped, index = selected
+let timerInterval = null;
+let timeLeft = 25;
+
+// ============ NAVIGATION ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('loginScreen');
+  document.getElementById('participantName').value = '';
+}
+
+// ============ QUIZ ============
+function startQuiz() {
+  const name = document.getElementById('participantName').value.trim();
+  if (!name) { alert('Моля, въведи твоето име!'); return; }
+  currentUser = name;
+  currentQ = 0;
+  answers = new Array(25).fill(null);
+  document.getElementById('headerName').textContent = name;
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('questionTag').textContent = `Въпрос ${currentQ + 1} / 25`;
+  document.getElementById('qNumDisplay').textContent = currentQ + 1;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressBar').style.width = `${(currentQ / 25) * 100}%`;
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const grid = document.getElementById('optionsGrid');
+  const letters = ['А', 'Б', 'В', 'Г'];
+  grid.innerHTML = q.opts.map((opt, i) => `
+    <button class="option-btn" onclick="selectOption(${i})" id="opt${i}">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 25;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoSkip();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  const bar = document.getElementById('timerBar');
+  el.textContent = timeLeft;
+  bar.style.width = `${(timeLeft / 25) * 100}%`;
+  el.className = 'timer-display';
+  if (timeLeft <= 10) el.classList.add('warning');
+  if (timeLeft <= 5) {
+    el.classList.remove('warning');
+    el.classList.add('danger');
+    bar.style.background = 'var(--danger)';
+  } else if (timeLeft <= 10) {
+    bar.style.background = 'var(--warn)';
+  } else {
+    bar.style.background = 'var(--accent)';
+  }
+}
+
+function autoSkip() {
+  // Disable all options
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  answers[currentQ] = null; // skipped
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+  // Show correct answer
+  showFeedback(-1);
+}
+
+function selectOption(idx) {
+  clearInterval(timerInterval);
+  if (answers[currentQ] !== null && answers[currentQ] !== undefined && answers[currentQ] !== -1) return;
+  if (document.getElementById('opt0').disabled) return;
+
+  answers[currentQ] = idx;
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  showFeedback(idx);
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+
+function showFeedback(selected) {
+  const correct = QUESTIONS[currentQ].a;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    if (i === correct) btn.classList.add('correct');
+    else if (i === selected && selected !== correct) btn.classList.add('wrong');
+  });
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= 25) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+  const correct = answers.filter((a, i) => a === QUESTIONS[i].a).length;
+  const skipped = answers.filter(a => a === null).length;
+  const wrong = 25 - correct - skipped;
+
+  // Save result
+  const result = {
+    name: currentUser,
+    score: correct,
+    correct,
+    wrong,
+    skipped,
+    answers: [...answers],
+    date: new Date().toLocaleString('bg-BG')
+  };
+  participants.push(result);
+  localStorage.setItem('oopQuizResults', JSON.stringify(participants));
+
+  // Show result screen
+  const pct = (correct / 25) * 100;
+  document.getElementById('resultIcon').textContent = pct >= 80 ? '🏆' : pct >= 60 ? '🎓' : pct >= 40 ? '📚' : '💪';
+  document.getElementById('resultName').textContent = currentUser;
+  document.getElementById('resultScore').textContent = correct;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resSkipped').textContent = skipped;
+  showScreen('resultScreen');
+}
+
+// ============ ADMIN ============
+function showAdminLogin() {
+  showScreen('adminScreen');
+  document.getElementById('adminLoginWrap').style.display = 'flex';
+  document.getElementById('adminPanel').style.display = 'none';
+}
+
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass === ADMIN_PASS) {
+    document.getElementById('adminLoginWrap').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    renderAdmin();
+  } else {
+    alert('Грешна парола! (Hint: admin123)');
+  }
+}
+
+function renderAdmin() {
+  participants = JSON.parse(localStorage.getItem('oopQuizResults') || '[]');
+  const total = participants.length;
+  document.getElementById('statTotal').textContent = total;
+
+  if (total === 0) {
+    document.getElementById('statAvg').textContent = '–';
+    document.getElementById('statBest').textContent = '–';
+    document.getElementById('statPass').textContent = '0%';
+    document.getElementById('participantRows').innerHTML = `
+      <div class="empty-state">
+        <div class="big">📋</div>
+        <p>Все още няма участници</p>
+      </div>`;
+    return;
+  }
+
+  const avg = (participants.reduce((s, p) => s + p.score, 0) / total).toFixed(1);
+  const best = Math.max(...participants.map(p => p.score));
+  const pass = participants.filter(p => p.score >= 15).length;
+  document.getElementById('statAvg').textContent = avg;
+  document.getElementById('statBest').textContent = best + '/25';
+  document.getElementById('statPass').textContent = Math.round((pass / total) * 100) + '%';
+
+  // Sort by score desc
+  const sorted = [...participants].sort((a, b) => b.score - a.score);
+  const rankClasses = ['gold', 'silver', 'bronze'];
+
+  document.getElementById('participantRows').innerHTML = sorted.map((p, i) => {
+    const pct = (p.score / 25) * 100;
+    const pillClass = pct >= 60 ? 'high' : pct >= 40 ? 'mid' : 'low';
+    const rc = i < 3 ? rankClasses[i] : '';
+    const origIdx = participants.indexOf(p);
+    return `
+    <div class="table-row" onclick="showDetail(${origIdx})">
+      <div>
+        <span class="rank-badge ${rc}">${i + 1}</span>
+        <strong>${p.name}</strong>
+        <span style="display:block;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-left:44px;margin-top:2px">${p.date}</span>
+      </div>
+      <div><span class="score-pill ${pillClass}">${p.score}/25</span></div>
+      <div class="col-correct" style="color:var(--accent);font-weight:700">${p.correct}</div>
+      <div class="col-wrong" style="color:var(--danger);font-weight:700">${p.wrong}</div>
+      <div style="color:var(--warn);font-weight:700">${p.skipped}</div>
+      <div class="col-bar"><div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div></div>
+    </div>`;
+  }).join('');
+}
+
+function clearResults() {
+  if (confirm('Сигурен ли си, че искаш да изтриеш всички резултати?')) {
+    participants = [];
+    localStorage.setItem('oopQuizResults', JSON.stringify(participants));
+    renderAdmin();
+  }
+}
+
+function showDetail(idx) {
+  const p = participants[idx];
+  document.getElementById('modalTitle').textContent = `${p.name} — ${p.score}/25 точки`;
+  const icons = { correct: '✅', wrong: '❌', skip: '⏭' };
+  const letters = ['А', 'Б', 'В', 'Г'];
+
+  document.getElementById('modalAnswers').innerHTML = QUESTIONS.map((q, i) => {
+    const userAns = p.answers[i];
+    const isSkipped = userAns === null;
+    const isCorrect = !isSkipped && userAns === q.a;
+    const cls = isSkipped ? 'a-skipped' : isCorrect ? 'a-correct' : 'a-wrong';
+    const icon = isSkipped ? icons.skip : isCorrect ? icons.correct : icons.wrong;
+    const ansText = isSkipped ? 'Пропуснат' : `${letters[userAns]}) ${q.opts[userAns]}`;
+    const correctText = isSkipped || !isCorrect ? `✓ ${letters[q.a]}) ${q.opts[q.a]}` : '';
+
+    return `
+    <div class="answer-item ${cls}">
+      <span class="a-icon">${icon}</span>
+      <div>
+        <div style="font-weight:600;font-size:0.8rem;margin-bottom:2px">${i + 1}. ${q.q}</div>
+        <div style="font-size:0.78rem;color:var(--muted)">${ansText}</div>
+        ${correctText ? `<div style="font-size:0.75rem;color:var(--accent);margin-top:2px">${correctText}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Enter key on name input
+document.getElementById('participantName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startQuiz();
+});
+</script>
+</body>
+</html>
